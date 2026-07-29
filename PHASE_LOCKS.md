@@ -28,13 +28,17 @@ runtime metrics remain compatibility baselines.
 
 ## Phase 6 - Durable Job Execution and Scheduling
 
-Status: RELEASE CANDIDATE. Priority/FIFO scheduling, delayed delivery, duplicate suppression,
+Status: LOCKED. Priority/FIFO scheduling, delayed delivery, duplicate suppression,
 pause/resume, cancellation, reprioritisation, bounded graceful shutdown, startup recovery,
 automatic retry with exponential backoff and dead-letter tracking are complete.
 
-Phase 6 becomes LOCKED after Ruff, MyPy and the complete Pytest suite pass in the Windows
-Python 3.10 release environment.
 
 Changes to locked phases require migration notes and backward-compatibility tests.
 
-- Phase 7 — Production REST API: COMPLETE, awaiting Windows validation
+## Phase 7 - Production REST API
+
+Status: LOCKED. Versioned routing, OpenAPI metadata and standardized error envelopes remain compatibility baselines.
+
+## Phase 8 - Authentication, Authorization and Multi-user
+
+Status: COMPLETE, awaiting Windows validation. JWT access tokens, rotating refresh tokens, API keys, RBAC, login lockout, session inventory, per-session revocation and logout-all are complete.

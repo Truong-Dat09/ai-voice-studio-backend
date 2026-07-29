@@ -38,6 +38,20 @@ class Settings(BaseSettings):
         alias="REFRESH_TOKEN_EXPIRE_DAYS",
     )
 
+    login_max_failed_attempts: int = Field(
+        default=5,
+        ge=1,
+        le=20,
+        alias="LOGIN_MAX_FAILED_ATTEMPTS",
+    )
+
+    login_lockout_minutes: int = Field(
+        default=15,
+        ge=1,
+        le=1440,
+        alias="LOGIN_LOCKOUT_MINUTES",
+    )
+
     database_url: str = Field(
         default="sqlite+aiosqlite:///./database.db",
         alias="DATABASE_URL",

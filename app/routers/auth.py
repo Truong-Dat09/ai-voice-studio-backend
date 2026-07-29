@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from fastapi import APIRouter, Request, Response, status
 
 from app.core.response import ApiResponse, create_success_response
 from app.db.dependencies import DatabaseSession
 from app.dependencies.auth import CurrentUser
 from app.schemas.auth import (
+    AuthSessionResponse,
     LoginRequest,
+    LogoutAllResponse,
     LogoutRequest,
     RefreshTokenRequest,
     RegisterRequest,
@@ -124,3 +128,50 @@ async def get_me(
     return create_success_response(
         UserResponse.model_validate(current_user),
     )
+
+
+@router.get(
+    "/sessions",
+    response_model=ApiResponse[list[AuthSessionResponse]],
+    summary="List active sessions",
+)
+async def list_sessions(
+    session: DatabaseSession,
+    current_user: CurrentUser,
+) -> ApiResponse[list[AuthSessionResponse]]:
+    sessions = await _auth_service.list_sessions(session, user_id=current_user.id)
+    return create_success_response(
+        [AuthSessionResponse.model_validate(item) for item in sessions],
+    )
+
+
+@router.delete(
+    "/sessions/{session_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Revoke one session",
+)
+async def revoke_session(
+    session_id: UUID,
+    session: DatabaseSession,
+    current_user: CurrentUser,
+) -> Response:
+    await _auth_service.revoke_session(
+        session,
+        user_id=current_user.id,
+        token_id=session_id,
+    )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/logout-all",
+    response_model=ApiResponse[LogoutAllResponse],
+    summary="Revoke all sessions",
+)
+async def logout_all(
+    session: DatabaseSession,
+    current_user: CurrentUser,
+) -> ApiResponse[LogoutAllResponse]:
+    revoked = await _auth_service.logout_all(session, user_id=current_user.id)
+    return create_success_response(LogoutAllResponse(revoked_sessions=revoked))
+

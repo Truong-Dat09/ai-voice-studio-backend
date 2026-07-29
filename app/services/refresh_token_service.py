@@ -123,3 +123,46 @@ class RefreshTokenService:
         )
 
         return database_record
+
+    async def list_active(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+    ) -> list[RefreshToken]:
+        return await _refresh_token_repository.list_active_for_user(
+            session,
+            user_id,
+            now=utc_now(),
+        )
+
+    async def revoke_session(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+        token_id: UUID,
+    ) -> RefreshToken:
+        database_record = await _refresh_token_repository.get_for_user(
+            session,
+            user_id=user_id,
+            token_id=token_id,
+        )
+        if database_record is None:
+            raise AuthenticationException(message="Phiên đăng nhập không tồn tại")
+        if not database_record.is_revoked:
+            await _refresh_token_repository.revoke(session, database_record, utc_now())
+        return database_record
+
+    async def revoke_all(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+    ) -> int:
+        return await _refresh_token_repository.revoke_all_for_user(
+            session,
+            user_id,
+            utc_now(),
+        )
+

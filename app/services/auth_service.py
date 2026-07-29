@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from uuid import UUID
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import (
@@ -14,8 +16,10 @@ from app.core.exceptions import (
     AuthenticationException,
     ConflictException,
 )
+from app.core.login_policy import is_login_locked, next_failed_login_state
 from app.core.security import validate_password_strength
 from app.core.timezone import utc_now
+from app.models.refresh_token import RefreshToken
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
@@ -95,10 +99,27 @@ class AuthService:
             payload.email,
         )
 
-        if user is None or not verify_password(
-            payload.password,
-            user.password_hash,
-        ):
+        if user is None:
+            # Perform a real password hash operation to reduce account-enumeration timing signals.
+            verify_password(payload.password, hash_password("InvalidPassword123!"))
+            raise AuthenticationException()
+
+        now = utc_now()
+        if is_login_locked(user.locked_until, now=now):
+            raise AuthenticationException(
+                message="Tài khoản tạm thời bị khóa do đăng nhập sai nhiều lần",
+            )
+
+        if not verify_password(payload.password, user.password_hash):
+            attempts, locked_until = next_failed_login_state(
+                user.failed_login_attempts,
+                max_attempts=settings.login_max_failed_attempts,
+                lockout_minutes=settings.login_lockout_minutes,
+                now=now,
+            )
+            user.failed_login_attempts = attempts
+            user.locked_until = locked_until
+            await session.commit()
             raise AuthenticationException()
 
         if user.status != UserStatus.ACTIVE:
@@ -109,8 +130,9 @@ class AuthService:
         if password_hash_needs_rehash(user.password_hash):
             user.password_hash = hash_password(payload.password)
 
-        user.last_login_at = utc_now()
+        user.last_login_at = now
         user.failed_login_attempts = 0
+        user.locked_until = None
 
         issued_refresh_token = await _refresh_token_service.issue(
             session,
@@ -194,3 +216,36 @@ class AuthService:
         )
 
         await session.commit()
+
+    async def list_sessions(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+    ) -> list[RefreshToken]:
+        return await _refresh_token_service.list_active(session, user_id=user_id)
+
+    async def revoke_session(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+        token_id: UUID,
+    ) -> None:
+        await _refresh_token_service.revoke_session(
+            session,
+            user_id=user_id,
+            token_id=token_id,
+        )
+        await session.commit()
+
+    async def logout_all(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+    ) -> int:
+        revoked = await _refresh_token_service.revoke_all(session, user_id=user_id)
+        await session.commit()
+        return revoked
+

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from datetime import datetime
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.constants import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
@@ -71,3 +74,20 @@ class TokenPairResponse(BaseModel):
     refresh_token: str
     token_type: str = "bearer"
     access_token_expires_in_seconds: int = Field(gt=0)
+
+
+class AuthSessionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True, frozen=True)
+
+    id: UUID
+    created_at: datetime
+    expires_at: datetime
+    revoked_at: datetime | None
+    user_agent: str | None
+    ip_address: str | None
+
+
+class LogoutAllResponse(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    revoked_sessions: int = Field(ge=0)
