@@ -29,6 +29,11 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         CheckConstraint("speed >= 0.5 AND speed <= 2.0", name="ck_jobs_speed_range"),
         CheckConstraint("volume >= 0.0 AND volume <= 2.0", name="ck_jobs_volume_range"),
         CheckConstraint("sample_rate >= 8000 AND sample_rate <= 96000", name="ck_jobs_sample_rate"),
+        CheckConstraint("priority >= 0 AND priority <= 100", name="ck_jobs_priority_range"),
+        CheckConstraint(
+            "max_attempts >= 1 AND max_attempts <= 11",
+            name="ck_jobs_max_attempts_range",
+        ),
         Index("ix_jobs_user_status_created", "user_id", "status", "created_at"),
     )
 
@@ -53,6 +58,9 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     volume: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     sample_rate: Mapped[int] = mapped_column(Integer, nullable=False, default=24000)
     estimated_duration_seconds: Mapped[float | None] = mapped_column(Float)
+    priority: Mapped[int] = mapped_column(Integer, nullable=False, default=50, index=True)
+    scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
     current_stage: Mapped[TTSStage] = mapped_column(
         Enum(TTSStage, name="tts_stage", native_enum=False, validate_strings=True),
         nullable=False,

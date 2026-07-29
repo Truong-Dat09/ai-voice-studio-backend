@@ -48,6 +48,7 @@ from app.tts.runtime import (
 from app.tts.voices import create_default_voice_catalog
 from app.workers.job_processor import JobProcessor
 from app.workers.worker_manager import WorkerManager
+from app.workers.worker_registry import WorkerRegistry
 
 configure_logging(settings)
 logger = logging.getLogger("app.main")
@@ -129,6 +130,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         text_processor=text_processor,
         orchestrator=engine_orchestrator,
     )
+    worker_registry = WorkerRegistry()
     worker_manager = WorkerManager(
         queue=job_queue,
         session_factory=SessionFactory,
@@ -136,12 +138,14 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         processor=job_processor,
         worker_count=settings.job_worker_count,
         shutdown_timeout_seconds=settings.job_worker_shutdown_timeout_seconds,
+        registry=worker_registry,
     )
 
     application.state.job_queue = job_queue
     application.state.queue_service = queue_service
     application.state.job_event_hub = job_event_hub
     application.state.worker_manager = worker_manager
+    application.state.worker_registry = worker_registry
     application.state.engine_registry = engine_registry
     application.state.engine_plugin_manager = engine_plugin_manager
     application.state.engine_orchestrator = engine_orchestrator
@@ -170,6 +174,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
         for attribute_name in (
             "worker_manager",
+            "worker_registry",
             "job_event_hub",
             "queue_service",
             "job_queue",

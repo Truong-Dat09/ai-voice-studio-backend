@@ -11,6 +11,7 @@ from app.core.enums import JobStatus
 from app.core.exceptions import ValidationException
 from app.core.pagination import Page, PaginationParams
 from app.core.response import ApiResponse, create_success_response
+from app.core.timezone import ensure_utc, utc_now
 from app.db.dependencies import DatabaseSession
 from app.dependencies.auth import JobsReader, JobsWriter
 from app.dependencies.queue import ApplicationQueueService
@@ -41,6 +42,12 @@ _commercial_service = CommercialService()
 
 def get_client_ip(request: Request) -> str | None:
     return request.client.host if request.client is not None else None
+
+
+def _schedule_delay(scheduled_for: datetime | None) -> float:
+    if scheduled_for is None:
+        return 0.0
+    return max(0.0, (ensure_utc(scheduled_for) - utc_now()).total_seconds())
 
 
 def validate_job_request(
@@ -106,6 +113,9 @@ async def create_job(
         speed=payload.speed,
         volume=payload.volume,
         sample_rate=payload.sample_rate,
+        priority=payload.priority,
+        scheduled_for=payload.scheduled_for,
+        max_attempts=payload.max_attempts,
     )
     await _job_repository.add(session, job)
     await _commercial_service.record_job_created(
@@ -114,7 +124,11 @@ async def create_job(
     await session.commit()
     await session.refresh(job)
 
-    await queue_service.enqueue(job.id)
+    await queue_service.enqueue(
+        job.id,
+        priority=job.priority,
+        delay_seconds=_schedule_delay(job.scheduled_for),
+    )
 
     return create_success_response(JobResponse.model_validate(job))
 
@@ -159,6 +173,9 @@ async def create_job_batch(
             speed=item.speed,
             volume=item.volume,
             sample_rate=item.sample_rate,
+            priority=item.priority,
+            scheduled_for=item.scheduled_for,
+            max_attempts=item.max_attempts,
         )
         await _job_repository.add(session, job)
         await _commercial_service.record_job_created(
@@ -172,7 +189,11 @@ async def create_job_batch(
     await session.commit()
     for job in jobs:
         await session.refresh(job)
-        await queue_service.enqueue(job.id)
+        await queue_service.enqueue(
+            job.id,
+            priority=job.priority,
+            delay_seconds=_schedule_delay(job.scheduled_for),
+        )
 
     response = BatchJobCreateResponse(
         created_count=len(jobs),
@@ -274,7 +295,7 @@ async def retry_job(
         ip_address=get_client_ip(request),
         user_agent=request.headers.get("User-Agent"),
     )
-    await queue_service.enqueue(job.id)
+    await queue_service.enqueue(job.id, priority=job.priority)
     return create_success_response(
         JobRetryResponse(
             id=job.id,

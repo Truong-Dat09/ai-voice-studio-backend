@@ -20,6 +20,7 @@ from app.schemas.job_event import JobEvent
 from app.services.commercial_service import CommercialService
 from app.services.reliability_service import ReliabilityService
 from app.workers.job_processor import JobCancelledError, JobProcessor
+from app.workers.worker_registry import WorkerRegistry
 
 logger = logging.getLogger("app.worker")
 
@@ -33,6 +34,7 @@ class JobWorker:
         session_factory: async_sessionmaker[AsyncSession],
         processor: JobProcessor,
         event_hub: JobEventHub,
+        registry: WorkerRegistry,
     ) -> None:
         self._name = name
         self._queue = queue
@@ -43,37 +45,50 @@ class JobWorker:
         self._voice_studio_repository = VoiceStudioRepository()
         self._commercial_service = CommercialService()
         self._reliability_service = ReliabilityService()
+        self._registry = registry
 
     async def run(self) -> None:
+        await self._registry.register(self._name)
+        await self._registry.mark_idle(self._name)
         logger.info("Worker %s started", self._name)
 
-        while True:
-            job_id = await self._queue.dequeue()
-            retry_request: RetryRequest | None = None
-            try:
-                if job_id is None:
-                    return
-                retry_request = await self._process_job(job_id)
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                logger.exception("Worker %s failed to process job %s", self._name, job_id)
-            finally:
-                await self._queue.mark_done(job_id)
+        try:
+            while True:
+                await self._registry.heartbeat(self._name)
+                job_id = await self._queue.dequeue()
+                retry_request: RetryRequest | None = None
+                try:
+                    if job_id is None:
+                        await self._registry.mark_stopping(self._name)
+                        return
+                    await self._registry.mark_busy(self._name, job_id)
+                    retry_request = await self._process_job(job_id)
+                    await self._registry.record_success(self._name)
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    await self._registry.record_failure(self._name)
+                    logger.exception("Worker %s failed to process job %s", self._name, job_id)
+                finally:
+                    await self._queue.mark_done(job_id)
+                    if job_id is not None:
+                        await self._registry.mark_idle(self._name)
 
-            if retry_request is not None:
-                queued = await self._queue.enqueue(
-                    retry_request.job_id,
-                    priority=retry_request.priority,
-                    delay_seconds=retry_request.delay_seconds,
-                )
-                if queued:
-                    logger.warning(
-                        "Worker %s scheduled retry for job %s in %.2f seconds",
-                        self._name,
+                if retry_request is not None:
+                    queued = await self._queue.enqueue(
                         retry_request.job_id,
-                        retry_request.delay_seconds,
+                        priority=retry_request.priority,
+                        delay_seconds=retry_request.delay_seconds,
                     )
+                    if queued:
+                        logger.warning(
+                            "Worker %s scheduled retry for job %s in %.2f seconds",
+                            self._name,
+                            retry_request.job_id,
+                            retry_request.delay_seconds,
+                        )
+        finally:
+            await self._registry.mark_stopped(self._name)
 
     async def _publish(self, job: Job) -> None:
         await self._event_hub.publish(
@@ -152,7 +167,7 @@ class JobWorker:
                 category, retryable = self._reliability_service.classify(exception)
                 retry_allowed = (
                     retryable
-                    and attempt.attempt_number <= settings.default_job_max_retries
+                    and attempt.attempt_number < job.max_attempts
                 )
                 await self._reliability_service.finish_failure(
                     session,

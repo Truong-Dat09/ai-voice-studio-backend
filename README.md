@@ -27,3 +27,7 @@ The real voice engine is intentionally not included in Sprint 09. Prepare the se
 ## Document Processing
 
 Version 5.0 adds authenticated TXT, Markdown, DOCX, PDF, and EPUB import with chapter detection.
+
+## Phase 11 — AI Job Orchestration
+
+The backend now supports durable job priority, scheduled execution, per-job retry limits, restart-aware recovery, worker health tracking and administrator queue controls. See `docs/operations/JOB_ORCHESTRATION.md`.

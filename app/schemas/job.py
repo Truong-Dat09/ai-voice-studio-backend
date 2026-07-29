@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -20,6 +20,18 @@ class JobCreateRequest(BaseModel):
     speed: float = Field(default=1.0, ge=0.5, le=2.0)
     volume: float = Field(default=1.0, ge=0.5, le=1.5)
     sample_rate: int = Field(default=24000, ge=8000, le=96000)
+    priority: int = Field(default=50, ge=0, le=100)
+    scheduled_for: datetime | None = None
+    max_attempts: int = Field(default=3, ge=1, le=11)
+
+    @field_validator("scheduled_for")
+    @classmethod
+    def validate_scheduled_for(cls, value: datetime | None) -> datetime | None:
+        if value is None:
+            return None
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Thời gian lên lịch phải có múi giờ")
+        return value.astimezone(timezone.utc)
 
     @field_validator("title")
     @classmethod
@@ -60,6 +72,9 @@ class JobResponse(BaseModel):
     volume: float
     sample_rate: int
     estimated_duration_seconds: float | None
+    priority: int = Field(ge=0, le=100)
+    scheduled_for: datetime | None
+    max_attempts: int = Field(ge=1, le=11)
     current_stage: TTSStage
     status: JobStatus
     progress: int = Field(ge=0, le=100)

@@ -9,6 +9,7 @@ from app.queue.job_queue import JobQueue
 from app.realtime.job_events import JobEventHub
 from app.workers.job_processor import JobProcessor
 from app.workers.job_worker import JobWorker
+from app.workers.worker_registry import WorkerRegistry
 
 logger = logging.getLogger("app.worker_manager")
 
@@ -23,6 +24,7 @@ class WorkerManager:
         processor: JobProcessor,
         worker_count: int = 1,
         shutdown_timeout_seconds: float = 30.0,
+        registry: WorkerRegistry | None = None,
     ) -> None:
         if worker_count < 1:
             raise ValueError("worker_count must be at least 1")
@@ -35,6 +37,7 @@ class WorkerManager:
         self._processor = processor
         self._worker_count = worker_count
         self._shutdown_timeout_seconds = shutdown_timeout_seconds
+        self._registry = registry or WorkerRegistry()
         self._tasks: list[asyncio.Task[None]] = []
 
     async def start(self) -> None:
@@ -48,6 +51,7 @@ class WorkerManager:
                 session_factory=self._session_factory,
                 processor=self._processor,
                 event_hub=self._event_hub,
+                registry=self._registry,
             )
             self._tasks.append(
                 asyncio.create_task(worker.run(), name=f"job-worker-{index + 1}")
@@ -82,3 +86,7 @@ class WorkerManager:
     @property
     def worker_count(self) -> int:
         return self._worker_count
+
+    @property
+    def registry(self) -> WorkerRegistry:
+        return self._registry
