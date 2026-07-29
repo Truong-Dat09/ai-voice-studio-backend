@@ -1,20 +1,32 @@
+# Auto detect
 * text=auto
 
-*.py text eol=lf
-*.toml text eol=lf
-*.yml text eol=lf
-*.yaml text eol=lf
-*.json text eol=lf
-*.md text eol=lf
-*.ini text eol=lf
-*.cfg text eol=lf
-*.txt text eol=lf
-*.sh text eol=lf
+# Python
+*.py      text eol=lf
+*.pyi     text eol=lf
 
-*.ps1 text eol=crlf
-*.bat text eol=crlf
-*.cmd text eol=crlf
+# Config
+*.toml    text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.json    text eol=lf
+*.ini     text eol=lf
+*.cfg     text eol=lf
+*.env.example text eol=lf
 
+# Documentation
+*.md      text eol=lf
+*.txt     text eol=lf
+
+# Shell
+*.sh      text eol=lf
+
+# Windows scripts
+*.ps1     text eol=crlf
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+
+# Binary
 *.png binary
 *.jpg binary
 *.jpeg binary
@@ -24,3 +36,7 @@
 *.mp3 binary
 *.zip binary
 *.pdf binary
+*.onnx binary
+*.pt binary
+*.pth binary
+*.safetensors binary
