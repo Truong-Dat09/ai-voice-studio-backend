@@ -25,6 +25,8 @@ def test_registered_database_tables() -> None:
         "user_quotas",
         "users",
         "voice_studio_profiles",
+        "project_folders",
+        "project_revisions",
     }
 
 
