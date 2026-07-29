@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import asyncio
+import logging
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.queue.job_queue import JobQueue
+from app.realtime.job_events import JobEventHub
+from app.workers.job_processor import JobProcessor
+from app.workers.job_worker import JobWorker
+
+logger = logging.getLogger("app.worker_manager")
+
+
+class WorkerManager:
+    def __init__(
+        self,
+        *,
+        queue: JobQueue,
+        session_factory: async_sessionmaker[AsyncSession],
+        event_hub: JobEventHub,
+        processor: JobProcessor,
+        worker_count: int = 1,
+    ) -> None:
+        if worker_count < 1:
+            raise ValueError("worker_count must be at least 1")
+
+        self._queue = queue
+        self._session_factory = session_factory
+        self._event_hub = event_hub
+        self._processor = processor
+        self._worker_count = worker_count
+        self._tasks: list[asyncio.Task[None]] = []
+
+    async def start(self) -> None:
+        if self._tasks:
+            return
+
+        for index in range(self._worker_count):
+            worker = JobWorker(
+                name=f"job-worker-{index + 1}",
+                queue=self._queue,
+                session_factory=self._session_factory,
+                processor=self._processor,
+                event_hub=self._event_hub,
+            )
+            self._tasks.append(asyncio.create_task(worker.run(), name=f"job-worker-{index + 1}"))
+
+        logger.info("Started %s background worker(s)", self._worker_count)
+
+    async def stop(self) -> None:
+        if not self._tasks:
+            return
+
+        await self._queue.shutdown(len(self._tasks))
+        await asyncio.gather(*self._tasks)
+        self._tasks.clear()
+        logger.info("Stopped background workers")
+
+    @property
+    def is_running(self) -> bool:
+        return bool(self._tasks)

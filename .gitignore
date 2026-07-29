@@ -1,0 +1,79 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Type checker and linter cache
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+database.db
+
+# Runtime files
+*.log
+logs/
+tmp/
+temp/
+*.part
+*.tmp
+
+# Generated audio
+output.wav
+*.wav
+*.mp3
+*.flac
+*.ogg
+
+# Models and large runtime assets
+storage/models/
+models/
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.safetensors
+
+# Local cache and artifacts
+storage/cache/
+storage/artifacts/
+artifacts/
+cache/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Packaging
+build/
+dist/
+*.egg-info/
+
+# Test-generated files
+test-output/
+test_output/

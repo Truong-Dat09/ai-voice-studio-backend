@@ -1,0 +1,73 @@
+{
+  "phase": 4,
+  "name": "Kokoro Runtime",
+  "version": "13.0.0",
+  "status": "release-candidate",
+  "files": [
+    {
+      "path": "app/tts/kokoro/__init__.py",
+      "sha256": "937d46fa29fb105f2d86ed83abf8a8e0ee809f10a8f63ae25a269e7bec832d76",
+      "bytes": 617
+    },
+    {
+      "path": "app/tts/kokoro/audio.py",
+      "sha256": "b9b5c01defa0ff5d294f1dd9115c0ed7db52eb39565f67a84d42fcd5c465d54e",
+      "bytes": 1558
+    },
+    {
+      "path": "app/tts/kokoro/backend.py",
+      "sha256": "134e489df4d974e7fc2ed4acc9feb049f39c1f2a0e448b4e9973dc07d5da8ee2",
+      "bytes": 4534
+    },
+    {
+      "path": "app/tts/kokoro/engine.py",
+      "sha256": "b76976149af4e7930a7b8b3695005c82b854b41a76a7e43224ee60b30dedf1ac",
+      "bytes": 3455
+    },
+    {
+      "path": "app/tts/kokoro/plugin.py",
+      "sha256": "7bf21e4b7fcaf0f8a9175ce64bbdebe6c9f3e03593d3e8cbaf0804e51265c0ce",
+      "bytes": 820
+    },
+    {
+      "path": "app/tts/kokoro/types.py",
+      "sha256": "5535725755a61deeb77d3486aadf96602daf1f13ccac4075be2a10b5c86cc63c",
+      "bytes": 1024
+    },
+    {
+      "path": "app/tts/kokoro/voices.py",
+      "sha256": "e90a7b4255683aa7287afe43cf3a2080d9c53acc896f71f2752e703f7c3a48f4",
+      "bytes": 1507
+    },
+    {
+      "path": "scripts/check_kokoro.py",
+      "sha256": "39fd150436ff166fdf99fce1fcb3e7c992dc4535fb1f36457ac985d16862dc8a",
+      "bytes": 1735
+    },
+    {
+      "path": "tools/check_kokoro.ps1",
+      "sha256": "c3897fae9c2521c2f2b94c805aa5bc0b691792af19412c14950257025b7678b1",
+      "bytes": 325
+    },
+    {
+      "path": "tools/install_kokoro.ps1",
+      "sha256": "8b15770bb20f2ae370e034417333c94df63d0c24a4563f4f80073064f1771cbe",
+      "bytes": 631
+    },
+    {
+      "path": "docs/KOKORO_RUNTIME.md",
+      "sha256": "e3fcb68dfcad9c6b5af100e288aa8aab0e989568c4514ff675e8a6d8f6d9e011",
+      "bytes": 1507
+    },
+    {
+      "path": "tests/test_kokoro_runtime.py",
+      "sha256": "08c5da0dca0b5fe190fac8e014db388124d0f0ea6165d2d3bdb871b510ec4f1a",
+      "bytes": 3537
+    },
+    {
+      "path": "tests/test_kokoro_plugin.py",
+      "sha256": "c7e2355aa76033f932ec482ae697e4d52cea2da41e74ea4d517dfefe86b717ec",
+      "bytes": 368
+    }
+  ]
+}

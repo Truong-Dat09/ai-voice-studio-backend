@@ -1,0 +1,21 @@
+{
+  "release": "phase-2-engine-framework",
+  "version": "11.0.0",
+  "plugin_api_version": 1,
+  "features": [
+    "engine plugin contract",
+    "managed lifecycle",
+    "module discovery",
+    "entry-point discovery",
+    "health snapshots",
+    "FastAPI lifecycle integration",
+    "administration API",
+    "Windows diagnostics",
+    "plugin SDK"
+  ],
+  "verification": {
+    "compileall": "passed",
+    "targeted_plugin_tests": "4 passed",
+    "full_windows_verification": "run tools/verify_backend.ps1"
+  }
+}

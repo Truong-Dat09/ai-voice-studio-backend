@@ -1,0 +1,24 @@
+{
+  "phase": 3,
+  "name": "Model Manager",
+  "version": "12.0.0",
+  "locked_phases": [
+    "Phase 1 - Backend Core",
+    "Phase 2 - Engine Framework"
+  ],
+  "capabilities": [
+    "persistent model catalog",
+    "local and HTTP/HTTPS artifact download",
+    "resumable HTTP downloads",
+    "SHA-256 verification",
+    "atomic staging installation",
+    "safe ZIP and TAR extraction",
+    "version activation",
+    "rollback",
+    "uninstall protection",
+    "storage usage and download pruning",
+    "admin REST API",
+    "Windows CLI"
+  ],
+  "tests_added": 6
+}
