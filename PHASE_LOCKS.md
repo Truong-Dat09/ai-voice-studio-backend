@@ -22,7 +22,13 @@ storage accounting remain compatibility baselines.
 Status: LOCKED. Ruff, MyPy, the full Pytest suite and the real Kokoro WAV smoke test were verified on Windows.
 
 
+## Phase 5 - Production Multi-Engine Speech Platform
+
+Status: LOCKED. Capability-aware routing, concurrency control, retries, timeouts,
+circuit breaking, singleflight synthesis, content-addressed cache, atomic restore,
+cache integrity validation, runtime metrics and maintenance APIs remain compatibility baselines.
+
 ## Active development
 
-- Phase 5 — Production Multi-Engine Speech Platform: IN PROGRESS
-  - Sprint 5.1 — Capability-Aware Engine Routing: COMPLETE
+- Phase 6 — Durable Job Execution and Scheduling: IN PROGRESS
+  - Sprint 6.1 — Priority Queue and Delayed Delivery: COMPLETE
