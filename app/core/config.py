@@ -18,6 +18,18 @@ class Settings(BaseSettings):
     )
     app_debug: bool = Field(default=False, alias="APP_DEBUG")
     api_docs_enabled: bool = Field(default=True, alias="API_DOCS_ENABLED")
+    production_validation_enabled: bool = Field(
+        default=True,
+        alias="PRODUCTION_VALIDATION_ENABLED",
+    )
+    metrics_enabled: bool = Field(default=True, alias="METRICS_ENABLED")
+    hsts_enabled: bool = Field(default=False, alias="HSTS_ENABLED")
+    hsts_max_age_seconds: int = Field(
+        default=31_536_000,
+        ge=300,
+        le=63_072_000,
+        alias="HSTS_MAX_AGE_SECONDS",
+    )
 
     host: str = Field(default="127.0.0.1", alias="HOST")
     port: int = Field(default=8000, ge=1, le=65535, alias="PORT")

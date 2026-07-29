@@ -76,4 +76,5 @@ dist/
 
 # Test-generated files
 test-output/
-test_output/
+test_output/.vs/
+backups/

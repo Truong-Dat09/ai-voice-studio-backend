@@ -6,6 +6,7 @@ API_PREFIX: Final[str] = "/api/v1"
 
 OPENAPI_TAGS: Final[list[dict[str, str]]] = [
     {"name": "Health", "description": "Service liveness and readiness endpoints."},
+    {"name": "Operations", "description": "Production metrics and operational readiness."},
     {"name": "Authentication", "description": "Authentication and token lifecycle."},
     {"name": "Users", "description": "User administration and profile management."},
     {"name": "API Keys", "description": "Long-lived service credentials."},
