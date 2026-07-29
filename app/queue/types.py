@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import IntEnum
+from uuid import UUID
 
 
 class QueuePriority(IntEnum):
@@ -18,3 +19,12 @@ class QueueSnapshot:
     delayed: int
     tracked: int
     paused: bool
+    closing: bool = False
+    unfinished: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class RetryRequest:
+    job_id: UUID
+    delay_seconds: float
+    priority: QueuePriority = QueuePriority.HIGH

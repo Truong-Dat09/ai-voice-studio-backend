@@ -2,15 +2,13 @@
 
 ## Phase 1 - Backend Core
 
-Status: LOCKED. Authentication, database, projects, jobs, queue, workers, storage,
-documents, text processing, observability and recovery remain compatibility baselines.
+Status: LOCKED. Authentication, database, projects, jobs, storage, documents, text processing,
+observability and recovery remain compatibility baselines.
 
 ## Phase 2 - Engine Framework
 
-Status: LOCKED. Plugin API v1, registry, lifecycle, discovery, runtime policies and
-engine administration remain compatibility baselines.
-
-Changes to locked phases require migration notes and backward-compatibility tests.
+Status: LOCKED. Plugin API v1, registry, lifecycle, discovery, runtime policies and engine
+administration remain compatibility baselines.
 
 ## Phase 3 - Model Manager
 
@@ -19,16 +17,22 @@ storage accounting remain compatibility baselines.
 
 ## Phase 4 - Kokoro Runtime
 
-Status: LOCKED. Ruff, MyPy, the full Pytest suite and the real Kokoro WAV smoke test were verified on Windows.
-
+Status: LOCKED. Kokoro runtime, voice catalog integration and real WAV generation remain
+compatibility baselines.
 
 ## Phase 5 - Production Multi-Engine Speech Platform
 
-Status: LOCKED. Capability-aware routing, concurrency control, retries, timeouts,
-circuit breaking, singleflight synthesis, content-addressed cache, atomic restore,
-cache integrity validation, runtime metrics and maintenance APIs remain compatibility baselines.
+Status: LOCKED. Capability-aware routing, concurrency control, retries, timeouts, circuit
+breaking, singleflight synthesis, content-addressed cache, cache integrity validation and
+runtime metrics remain compatibility baselines.
 
-## Active development
+## Phase 6 - Durable Job Execution and Scheduling
 
-- Phase 6 — Durable Job Execution and Scheduling: IN PROGRESS
-  - Sprint 6.1 — Priority Queue and Delayed Delivery: COMPLETE
+Status: RELEASE CANDIDATE. Priority/FIFO scheduling, delayed delivery, duplicate suppression,
+pause/resume, cancellation, reprioritisation, bounded graceful shutdown, startup recovery,
+automatic retry with exponential backoff and dead-letter tracking are complete.
+
+Phase 6 becomes LOCKED after Ruff, MyPy and the complete Pytest suite pass in the Windows
+Python 3.10 release environment.
+
+Changes to locked phases require migration notes and backward-compatibility tests.

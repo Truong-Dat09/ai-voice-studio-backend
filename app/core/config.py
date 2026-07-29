@@ -68,6 +68,13 @@ class Settings(BaseSettings):
         alias="DEFAULT_JOB_TIMEOUT_SECONDS",
     )
     default_job_max_retries: int = Field(default=2, ge=0, le=10, alias="DEFAULT_JOB_MAX_RETRIES")
+    job_worker_count: int = Field(default=1, ge=1, le=32, alias="JOB_WORKER_COUNT")
+    job_worker_shutdown_timeout_seconds: float = Field(
+        default=30.0,
+        gt=0.0,
+        le=300.0,
+        alias="JOB_WORKER_SHUTDOWN_TIMEOUT_SECONDS",
+    )
 
     document_max_upload_bytes: int = Field(
         default=25 * 1024 * 1024,

@@ -23,6 +23,12 @@ class QueueService:
             delay_seconds=delay_seconds,
         )
 
+    async def cancel(self, job_id: UUID) -> bool:
+        return await self._queue.cancel(job_id)
+
+    async def reprioritize(self, job_id: UUID, priority: QueuePriority | int) -> bool:
+        return await self._queue.reprioritize(job_id, priority)
+
     def is_queued(self, job_id: UUID) -> bool:
         return self._queue.is_queued(job_id)
 
