@@ -36,3 +36,5 @@ Phase 6 becomes LOCKED after Ruff, MyPy and the complete Pytest suite pass in th
 Python 3.10 release environment.
 
 Changes to locked phases require migration notes and backward-compatibility tests.
+
+- Phase 7 — Production REST API: COMPLETE, awaiting Windows validation

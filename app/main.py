@@ -7,9 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import ORJSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api import OPENAPI_TAGS, api_router
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging import configure_logging
@@ -22,24 +25,6 @@ from app.middleware import HttpObservabilityMiddleware
 from app.model_manager import ModelDownloader, ModelManager
 from app.queue.job_queue import JobQueue
 from app.realtime.job_events import JobEventHub
-from app.routers.api_keys import router as api_keys_router
-from app.routers.artifacts import router as artifacts_router
-from app.routers.auth import router as auth_router
-from app.routers.commercial import router as commercial_router
-from app.routers.documents import router as documents_router
-from app.routers.engine_framework import router as engine_framework_router
-from app.routers.engine_platform import router as engine_platform_router
-from app.routers.health import router as health_router
-from app.routers.job_events import router as job_events_router
-from app.routers.jobs import router as jobs_router
-from app.routers.model_manager import router as model_manager_router
-from app.routers.presets import router as presets_router
-from app.routers.projects import router as projects_router
-from app.routers.runtime import router as runtime_router
-from app.routers.text_processing import router as text_processing_router
-from app.routers.users import router as users_router
-from app.routers.voice_studio import router as voice_studio_router
-from app.routers.voices import router as voices_router
 from app.services.commercial_service import CommercialService
 from app.services.document_service import DocumentService
 from app.services.job_recovery_service import JobRecoveryService
@@ -204,9 +189,10 @@ def create_application() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         debug=settings.app_debug,
-        docs_url="/docs" if not settings.is_production else None,
-        redoc_url="/redoc" if not settings.is_production else None,
-        openapi_url="/openapi.json" if not settings.is_production else None,
+        docs_url="/docs" if settings.api_docs_enabled else None,
+        redoc_url="/redoc" if settings.api_docs_enabled else None,
+        openapi_url="/openapi.json" if settings.api_docs_enabled else None,
+        openapi_tags=OPENAPI_TAGS,
         default_response_class=ORJSONResponse,
         lifespan=lifespan,
     )
@@ -221,32 +207,53 @@ def create_application() -> FastAPI:
         allow_headers=["*"],
     )
 
-    application.include_router(health_router, prefix="/api/v1")
-    application.include_router(api_keys_router, prefix="/api/v1")
-    application.include_router(auth_router, prefix="/api/v1")
-    application.include_router(commercial_router, prefix="/api/v1")
-    application.include_router(documents_router, prefix="/api/v1")
-    application.include_router(engine_framework_router, prefix="/api/v1")
-    application.include_router(engine_platform_router, prefix="/api/v1")
-    application.include_router(artifacts_router, prefix="/api/v1")
-    application.include_router(text_processing_router, prefix="/api/v1")
-    application.include_router(users_router, prefix="/api/v1")
-    application.include_router(jobs_router, prefix="/api/v1")
-    application.include_router(model_manager_router, prefix="/api/v1")
-    application.include_router(presets_router, prefix="/api/v1")
-    application.include_router(projects_router, prefix="/api/v1")
-    application.include_router(runtime_router, prefix="/api/v1")
-    application.include_router(job_events_router, prefix="/api/v1")
-    application.include_router(voices_router, prefix="/api/v1")
-    application.include_router(voice_studio_router, prefix="/api/v1")
+    application.include_router(api_router)
 
     @application.get("/", include_in_schema=False)
     async def root() -> dict[str, str]:
         return {
             "application": settings.app_name,
             "version": settings.app_version,
-            "documentation": "/docs",
+            "documentation": "/docs" if settings.api_docs_enabled else "disabled",
         }
+
+    @application.exception_handler(RequestValidationError)
+    async def request_validation_exception_handler(
+        request: Request,
+        exception: RequestValidationError,
+    ) -> ORJSONResponse:
+        response = create_error_response(
+            code="request_validation_error",
+            message="Request validation failed",
+            details={"errors": exception.errors()},
+            request_id=get_request_id(),
+        )
+        return ORJSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content=response.model_dump(mode="json"),
+        )
+
+    @application.exception_handler(StarletteHTTPException)
+    async def http_exception_handler(
+         request: Request,
+        exception: StarletteHTTPException,
+    ) -> ORJSONResponse:
+        detail = exception.detail
+        message = detail if isinstance(detail, str) else "HTTP request failed"
+        details: dict[str, Any] = (
+    {} if isinstance(detail, str) else {"detail": detail}
+    )
+        response = create_error_response(
+            code=f"http_{exception.status_code}",
+            message=message,
+            details=details,
+            request_id=get_request_id(),
+        )
+        return ORJSONResponse(
+            status_code=exception.status_code,
+            content=response.model_dump(mode="json"),
+            headers=exception.headers,
+        )
 
     @application.exception_handler(AppException)
     async def app_exception_handler(

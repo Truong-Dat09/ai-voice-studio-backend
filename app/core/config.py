@@ -17,6 +17,7 @@ class Settings(BaseSettings):
         alias="APP_ENV",
     )
     app_debug: bool = Field(default=False, alias="APP_DEBUG")
+    api_docs_enabled: bool = Field(default=True, alias="API_DOCS_ENABLED")
 
     host: str = Field(default="127.0.0.1", alias="HOST")
     port: int = Field(default=8000, ge=1, le=65535, alias="PORT")
