@@ -144,7 +144,8 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         session_factory=SessionFactory,
         event_hub=job_event_hub,
         processor=job_processor,
-        worker_count=1,
+        worker_count=settings.job_worker_count,
+        shutdown_timeout_seconds=settings.job_worker_shutdown_timeout_seconds,
     )
 
     application.state.job_queue = job_queue

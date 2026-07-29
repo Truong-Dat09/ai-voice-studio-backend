@@ -78,15 +78,20 @@ class EngineOrchestrator:
         runtime = self._runtime_for(provider)
         cache_key = self._cache.key_for(request, provider=provider.value)
         lock = await self._lock_for(cache_key)
-        async with lock:
-            cached = self._cache.restore(cache_key, request.output_path)
-            if cached is not None:
-                self._metrics.record_cache_hit(provider)
-                return cached
-            self._metrics.record_cache_miss(provider)
-            result = await self._execute(provider, request, runtime)
-            self._cache.store(cache_key, result)
-            return result
+        try:
+            async with lock:
+                cached = await asyncio.to_thread(
+                    self._cache.restore, cache_key, request.output_path
+                )
+                if cached is not None:
+                    self._metrics.record_cache_hit(provider)
+                    return cached
+                self._metrics.record_cache_miss(provider)
+                result = await self._execute(provider, request, runtime)
+                await asyncio.to_thread(self._cache.store, cache_key, result)
+                return result
+        finally:
+            await self._release_lock(cache_key, lock)
 
     async def _execute(
         self,
@@ -183,3 +188,8 @@ class EngineOrchestrator:
     async def _lock_for(self, key: str) -> asyncio.Lock:
         async with self._singleflight_guard:
             return self._singleflight.setdefault(key, asyncio.Lock())
+
+    async def _release_lock(self, key: str, lock: asyncio.Lock) -> None:
+        async with self._singleflight_guard:
+            if not lock.locked() and self._singleflight.get(key) is lock:
+                self._singleflight.pop(key, None)
