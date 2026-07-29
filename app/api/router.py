@@ -14,6 +14,7 @@ from app.routers.health import router as health_router
 from app.routers.job_events import router as job_events_router
 from app.routers.jobs import router as jobs_router
 from app.routers.model_manager import router as model_manager_router
+from app.routers.operations import router as operations_router
 from app.routers.presets import router as presets_router
 from app.routers.projects import router as projects_router
 from app.routers.runtime import router as runtime_router
@@ -27,6 +28,7 @@ api_router = APIRouter(prefix=API_PREFIX)
 
 for router in (
     health_router,
+    operations_router,
     system_router,
     api_keys_router,
     auth_router,

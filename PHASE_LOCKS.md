@@ -41,4 +41,15 @@ Status: LOCKED. Versioned routing, OpenAPI metadata and standardized error envel
 
 ## Phase 8 - Authentication, Authorization and Multi-user
 
-Status: COMPLETE, awaiting Windows validation. JWT access tokens, rotating refresh tokens, API keys, RBAC, login lockout, session inventory, per-session revocation and logout-all are complete.
+Status: LOCKED. JWT access tokens, rotating refresh tokens, API keys, RBAC, login lockout, session inventory, per-session revocation and logout-all remain compatibility baselines.
+
+
+## Phase 9 - Project Workspace and Storage Management
+
+Status: LOCKED. Project folders, favorites, trash/restore, guarded permanent deletion, duplication, immutable revisions and per-project storage accounting are complete.
+
+## Phase 10 - Production Operations and Deployment
+
+Status: COMPLETE, awaiting Windows and container validation. Production startup validation,
+operational metrics, security headers, backup integrity, container packaging, reverse proxy and CI
+quality gates are implemented.

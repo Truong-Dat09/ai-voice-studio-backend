@@ -16,12 +16,14 @@ from app.api import OPENAPI_TAGS, api_router
 from app.core.config import settings
 from app.core.exceptions import AppException
 from app.core.logging import configure_logging
+from app.core.metrics import application_metrics
+from app.core.production import validate_production_configuration
 from app.core.request_context import get_request_id
 from app.core.response import create_error_response
 from app.db.schema import create_database_schema
 from app.db.session import SessionFactory, engine
 from app.documents.parser import create_default_document_registry
-from app.middleware import HttpObservabilityMiddleware
+from app.middleware import HttpObservabilityMiddleware, ProductionMiddleware
 from app.model_manager import ModelDownloader, ModelManager
 from app.queue.job_queue import JobQueue
 from app.realtime.job_events import JobEventHub
@@ -53,6 +55,9 @@ logger = logging.getLogger("app.main")
 
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    if settings.production_validation_enabled:
+        validate_production_configuration(settings)
+
     logger.info(
         "Starting %s version %s in %s mode",
         settings.app_name,
@@ -198,6 +203,13 @@ def create_application() -> FastAPI:
     )
 
     application.add_middleware(HttpObservabilityMiddleware)
+    if settings.metrics_enabled:
+        application.add_middleware(
+            ProductionMiddleware,
+            metrics=application_metrics,
+            hsts_enabled=settings.hsts_enabled,
+            hsts_max_age_seconds=settings.hsts_max_age_seconds,
+        )
 
     application.add_middleware(
         CORSMiddleware,

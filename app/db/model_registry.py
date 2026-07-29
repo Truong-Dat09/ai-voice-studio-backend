@@ -6,7 +6,7 @@ from app.models.document import Document, DocumentChapter
 from app.models.engine_config import EngineConfig
 from app.models.job import Job
 from app.models.job_attempt import JobAttempt
-from app.models.project import Project, ProjectJob
+from app.models.project import Project, ProjectFolder, ProjectJob, ProjectRevision
 from app.models.refresh_token import RefreshToken
 from app.models.tts_model import TTSModel
 from app.models.tts_preset import TTSPreset
@@ -30,7 +30,9 @@ __all__ = [
     "JobAttempt",
     "JobVoiceConfiguration",
     "Project",
+    "ProjectFolder",
     "ProjectJob",
+    "ProjectRevision",
     "PronunciationDictionary",
     "PronunciationRule",
     "RefreshToken",
